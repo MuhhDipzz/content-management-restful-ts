@@ -18,7 +18,7 @@ export class UserService {
       },
     });
 
-    if (totalUserWithSameUsername !== 0) {
+    if (totalUserWithSameUsername != 0) {
       throw new ResponseError(400, "username is already exists");
     }
 
