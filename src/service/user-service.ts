@@ -47,15 +47,15 @@ export class UserService {
     });
 
     if (!user) {
-      throw new ResponseError(401, "Username and Password is wrong!");
+      throw new ResponseError(401, "Username or Password is wrong!");
     }
 
     const isPasswordValid = await bcrypt.compare(
-      loginRequest.username,
+      loginRequest.password,
       user.password
     );
     if (!isPasswordValid) {
-      throw new ResponseError(401, "Username and Password is wrong!");
+      throw new ResponseError(401, "Username or Password is wrong!");
     }
 
     user = await prismaClient.user.update({

@@ -4,9 +4,8 @@ import { logger } from "../src/application/logging";
 import { UserTest } from "./test-utils";
 
 describe("POST /api/users", () => {
-
   afterEach(async () => {
-    UserTest.delete();
+    await UserTest.delete();
   });
 
   it("should reject register new user if request is invalid", async () => {
@@ -31,4 +30,69 @@ describe("POST /api/users", () => {
     expect(response.body.data.username).toBe("test");
     expect(response.body.data.name).toBe("MuhhDipzz");
   });
+});
+
+describe("POST /api/users/login", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+  });
+
+  afterEach(async () => {
+    await UserTest.delete();
+  });
+
+  it("Should be able to login", async () => {
+    const response = await supertest(web).post("/api/users/login").send({
+      username: "test",
+      password: "test",
+    });
+
+    logger.info(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.username).toBe("test");
+    expect(response.body.data.token).toBeDefined();
+  });
+
+  it("Should rejected if password is wrong", async () => {
+    const response = await supertest(web).post("/api/users/login").send({
+      username: "test",
+      password: "123",
+    });
+
+    logger.info(response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("Should rejected if username is wrong", async () => {
+    const response = await supertest(web).post("/api/users/login").send({
+      username: "123",
+      password: "test",
+    });
+
+    logger.info(response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  describe("POST /api/users/login", () => {
+  beforeEach(async () => {
+    UserTest.create();
+  });
+
+  afterEach(async () => {
+    UserTest.delete();
+  });
+
+  it("Should rejected if login is invalid", async () => {
+    const response = await supertest(web).post("/api/users/login").send({
+      username: "",
+      password: ""
+    });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toBeDefined();
+  });
+});
 });
