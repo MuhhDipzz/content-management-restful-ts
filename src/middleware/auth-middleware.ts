@@ -4,7 +4,7 @@ import {UserRequest} from "../type/user-request";
 
 
 export const AuthMiddleware = async (req: UserRequest, res: Response, next: NextFunction) => {
-    const token = req.get("X-API-TOKEN");
+    const token = req.get("token");
 
     if(token){
         const user = await prismaClient.user.findFirst({
