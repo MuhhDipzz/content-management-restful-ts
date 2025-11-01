@@ -88,7 +88,7 @@ describe("POST /api/users/login", () => {
   });
 });
 
-describe("POST /api/users/current", () => {
+describe("GET /api/users/current", () => {
   beforeEach(async () => {
     await UserTest.create();
   });
@@ -115,6 +115,76 @@ describe("POST /api/users/current", () => {
 
     logger.info(response.body);
     expect(response.status).toBe(401);
-    expect(response.body.errors).toBeDefined()
+    expect(response.body.errors).toBeDefined();
   });
+});
+
+describe("PATCH /api/users/current", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+  });
+
+  afterEach(async () => {
+    await UserTest.delete();
+  });
+
+  it("should can update name", async () => {
+    const response = await supertest(web)
+      .patch("/api/users/current")
+      .set("token", "test")
+      .send({
+        name: "dipzz",
+      });
+
+    logger.info(response.body);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.username).toBe("test");
+    expect(response.body.data.name).toBe("dipzz");
+  });
+
+  it("should can update password", async () => {
+    const response = await supertest(web)
+      .patch("/api/users/current")
+      .set("token", "test")
+      .send({
+        password: "tested",
+      });
+
+    logger.info(response.body);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.username).toBe("test");
+    expect(response.body.data.name).toBe("test");
+  });
+
+  it("should rejected if user request is invalid", async () => {
+    const response = await supertest(web)
+      .patch("/api/users/current")
+      .set("token", "test")
+      .send({
+        name: "",
+        password: "",
+      });
+
+    logger.info(response.body);
+
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should rejected if token not match", async () => {
+      const response = await supertest(web)
+        .patch("/api/users/current")
+        .set("token", "salah")
+        .send({
+          name: "dipzz",
+          password: "tested",
+        });
+  
+      logger.info(response.body);
+  
+      expect(response.status).toBe(401);
+      expect(response.body.errors).toBeDefined();
+    });
 });
