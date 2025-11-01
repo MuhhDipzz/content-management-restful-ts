@@ -174,17 +174,48 @@ describe("PATCH /api/users/current", () => {
   });
 
   it("should rejected if token not match", async () => {
-      const response = await supertest(web)
-        .patch("/api/users/current")
-        .set("token", "salah")
-        .send({
-          name: "dipzz",
-          password: "tested",
-        });
-  
-      logger.info(response.body);
-  
-      expect(response.status).toBe(401);
-      expect(response.body.errors).toBeDefined();
-    });
+    const response = await supertest(web)
+      .patch("/api/users/current")
+      .set("token", "salah")
+      .send({
+        name: "dipzz",
+        password: "tested",
+      });
+
+    logger.info(response.body);
+
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
+});
+
+describe("DELETE /api/users/logout", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+  });
+
+  afterEach(async () => {
+    await UserTest.delete();
+  });
+
+  it("should can user logout", async () => {
+    const response = await supertest(web)
+      .delete("/api/users/logout")
+      .set("token", "test");
+    expect(response.status).toBe(200);
+    expect(response.body.data.message).toBeDefined();
+
+    logger.info(response.body);
+    const user = await UserTest.get();
+    expect(user.token).toBeNull();
+  });
+
+  it("should rejected if token not match", async () => {
+    const response = await supertest(web)
+      .delete("/api/users/logout")
+      .set("token", "salah");
+    logger.info(response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
 });
