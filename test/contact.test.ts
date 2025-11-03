@@ -9,7 +9,7 @@ describe("POST api/contacts", () => {
   });
 
   afterEach(async () => {
-    await ContactTest.delete();
+    await ContactTest.deleteAll();
     await UserTest.delete();
   });
 
@@ -77,5 +77,43 @@ describe("POST api/contacts", () => {
     expect(response.status).toBe(200);
     expect(response.body.data.id).toBeDefined();
     expect(response.body.data.first_name).toBe("test");
+  });
+});
+
+describe("GET api/contacts/:contactId", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+  });
+
+  afterEach(async () => {
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should can get data contacts", async () => {
+    const test = await ContactTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${test.id}`)
+      .set("token", "test");
+
+    logger.info(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBeDefined();
+    expect(response.body.data.first_name).toBe("test");
+    expect(response.body.data.last_name).toBe("test");
+    expect(response.body.data.email).toBe("test@example.com");
+    expect(response.body.data.phone).toBe("0987654321");
+  });
+
+  it("should rejected if contact is not found", async () => {
+    const test = await ContactTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${test.id + 1}`)
+      .set("token", "test");
+
+    logger.info(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
   });
 });

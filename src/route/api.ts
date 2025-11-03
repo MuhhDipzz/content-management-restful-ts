@@ -13,4 +13,4 @@ apiRouter.delete("/api/users/logout", UserController.logout);
 
 // Contact API
 apiRouter.post("/api/contacts", ContactController.create);
-apiRouter.get("/api/contacts/:contactId", ContactController.get);
+apiRouter.get("/api/contacts/:contactId(\\d+)", ContactController.get);

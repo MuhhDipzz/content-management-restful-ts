@@ -1,4 +1,4 @@
-import { User } from "@prisma/client";
+import { Contact, User } from "@prisma/client";
 import { prismaClient } from "../src/application/database";
 import bcrypt from "bcrypt";
 
@@ -38,11 +38,51 @@ export class UserTest {
 }
 
 export class ContactTest {
-  static async delete() {
+  static async deleteAll() {
     await prismaClient.contact.deleteMany({
       where: {
         username: "test",
       },
     });
+  }
+
+  static async create() {
+    await prismaClient.contact.create({
+      data: {
+        username: `test`,
+        first_name: `test`,
+        last_name: `test`,
+        email: `test@example.com`,
+        phone: `0987654321`,
+      },
+    });
+  }
+
+  static async get(): Promise<Contact> {
+    const contact = await prismaClient.contact.findFirst({
+      where: {
+        username: "test"
+      }
+    })
+
+    if(!contact) {
+      throw new Error("contact is not found!")
+    }
+
+    return contact;
+  }
+
+  static async createManyContact() {
+    for (let i = 0; i < 15; i++) {
+      await prismaClient.contact.create({
+        data: {
+          username: `test ${i}`,
+          first_name: `test ${i}`,
+          last_name: `test ${i}`,
+          email: `test${i}@example.com`,
+          phone: `0987654321${i}`,
+        },
+      });
+    }
   }
 }
