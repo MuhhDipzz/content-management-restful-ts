@@ -239,3 +239,33 @@ describe("PUT api/contacts/:contactId", () => {
     expect(response.body.errors).toBeDefined();
   });
 });
+
+describe("DELETE api/contacts/:contactId", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+  });
+
+  afterEach(async () => {
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should can remove contact", async() => {
+    const test = await ContactTest.get();
+    const response = await supertest(web).delete(`/api/contacts/${test.id}`).set("token", "test")
+    logger.debug(response.body);
+    
+    expect(response.status).toBe(200);
+    expect(response.body.data.message).toBeDefined();
+  })
+
+  it("should rejected if token is not match", async() => {
+    const test = await ContactTest.get();
+    const response = await supertest(web).delete(`/api/contacts/${test.id}`).set("token", "salah")
+    logger.debug(response.body);
+    
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  })
+});
