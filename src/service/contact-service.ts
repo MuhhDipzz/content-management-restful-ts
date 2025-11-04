@@ -9,7 +9,7 @@ import { ContactValidation } from "../validation/contact-validation";
 import { Validation } from "../validation/validation";
 import { prismaClient } from "../application/database";
 import { ResponseError } from "../error/response-error";
-import { request } from "express";
+import { request, response } from "express";
 
 export class ContactService {
   static async create(
@@ -71,6 +71,19 @@ export class ContactService {
       },
       data : updateContact
     })
+    return toContactResponse(contact);
+  }
+
+  static async remove(user: User, id: number): Promise<ContactResponse> { 
+    await this.checkContactMustExist(user.username, id);
+
+    const contact = await prismaClient.contact.delete({
+      where: {
+        id: id,
+        username: user.username
+      }
+    })
+
     return toContactResponse(contact);
   }
 }
