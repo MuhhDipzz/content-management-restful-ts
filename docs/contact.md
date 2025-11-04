@@ -173,7 +173,7 @@ Response Body Error :
 ## Delete Contact API
 
 ```http
-End Point : POST api/contacts
+End Point : DELETE api/contacts/:contactId
 ```
 
 Header :

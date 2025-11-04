@@ -43,4 +43,18 @@ export class ContactController {
       next(e);
     }
   }
+
+  static async remove(req: UserRequest, res: Response, next: NextFunction) {
+    try {
+      const contactId = Number(req.params.contactId);
+      await ContactService.remove(req.user!, contactId);
+      res.status(200).json({
+        data: {
+          message: "Contacts successfully to delete"
+        }
+      })
+    } catch (e) {
+      next(e);
+    }
+  }
 }
