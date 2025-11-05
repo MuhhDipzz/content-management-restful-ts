@@ -10,7 +10,7 @@ export class AddressController {
             const request : CreateAddressRequest = req.body as CreateAddressRequest;
             request.contact_id = Number(req.params.contactId);
 
-            const response = AddressService.create(req.user!, request);
+            const response = await AddressService.create(req.user!, request);
             res.status(200).json({
                 data: response
             })
