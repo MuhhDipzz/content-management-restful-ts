@@ -11,6 +11,7 @@ export type AddressResponse = {
 }
 
 export type CreateAddressRequest = {
+    contact_id: number,
     street? : string,
     city?: string,
     province?: string,
