@@ -69,7 +69,7 @@ export class ContactController {
         size: req.query.size ? Number(req.query.size) : 10,
       };
       const response = await ContactService.search(req.user!, request);
-      res.status(200).json({ response });
+      res.status(200).json(response);
     } catch (e) {
       next(e);
     }

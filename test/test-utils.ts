@@ -73,16 +73,18 @@ export class ContactTest {
   }
 
   static async createManyContact() {
-    for (let i = 0; i < 15; i++) {
-      await prismaClient.contact.create({
-        data: {
-          username: `test ${i}`,
-          first_name: `test ${i}`,
-          last_name: `test ${i}`,
-          email: `test${i}@example.com`,
-          phone: `0987654321${i}`,
-        },
-      });
-    }
-  }
+  const contacts = Array.from({ length: 15 }, (_, i) => ({
+    username: `test`,
+    first_name: `test ${i}`,
+    last_name: `test ${i}`,
+    email: `test${i}@example.com`,
+    phone: `0987654321${i}`,
+  }));
+
+  await prismaClient.contact.createMany({
+    data: contacts,
+    skipDuplicates: true
+  });
+}
+
 }

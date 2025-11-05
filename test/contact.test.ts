@@ -2,6 +2,7 @@ import supertest from "supertest";
 import { ContactTest, UserTest } from "./test-utils";
 import { web } from "../src/application/web";
 import { logger } from "../src/application/logging";
+import { email } from "zod/v4";
 
 describe("POST api/contacts", () => {
   beforeEach(async () => {
@@ -271,5 +272,115 @@ describe("DELETE api/contacts/:contactId", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.errors).toBeDefined();
+  });
+});
+
+describe("GET api/contacts", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+  });
+
+  afterEach(async () => {
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should can to search contact", async () => {
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .set("token", "test");
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(1);
+    expect(response.body.paging.current_page).toBe(1);
+    expect(response.body.paging.total_page).toBe(1);
+    expect(response.body.paging.size).toBe(10);
+  });
+
+  it("should can to search contact by name", async () => {
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .set("token", "test")
+      .send({
+        name: "es",
+      });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(1);
+    expect(response.body.paging.current_page).toBe(1);
+    expect(response.body.paging.total_page).toBe(1);
+    expect(response.body.paging.size).toBe(10);
+  });
+
+  it("should can to search contact by email", async () => {
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .set("token", "test")
+      .send({
+        email: ".com",
+      });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(1);
+    expect(response.body.paging.current_page).toBe(1);
+    expect(response.body.paging.total_page).toBe(1);
+    expect(response.body.paging.size).toBe(10);
+  });
+
+  it("should can to search contact by phone", async () => {
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .set("token", "test")
+      .send({
+        phone: "123",
+      });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(1);
+    expect(response.body.paging.current_page).toBe(1);
+    expect(response.body.paging.total_page).toBe(1);
+    expect(response.body.paging.size).toBe(10);
+  });
+
+  it("should can to search contact by name page 1 ", async () => {
+    await ContactTest.createManyContact();
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .set("token", "test")
+      .send({
+        name: "test",
+      });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(10);
+    expect(response.body.paging.current_page).toBe(1);
+    expect(response.body.paging.total_page).toBe(2);
+    expect(response.body.paging.size).toBe(10);
+  });
+
+  it("should can to search contact by name page 2 ", async () => {
+    await ContactTest.createManyContact();
+    const response = await supertest(web)
+      .get("/api/contacts")
+      .query({
+        page: 2
+      })
+      .set("token", "test")
+      .send({
+        name: "test",
+      });
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(6);
+    expect(response.body.paging.current_page).toBe(2);
+    expect(response.body.paging.total_page).toBe(2);
+    expect(response.body.paging.size).toBe(10);
   });
 });
