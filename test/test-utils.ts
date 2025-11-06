@@ -1,4 +1,4 @@
-import { Contact, User } from "@prisma/client";
+import { Address, Contact, User } from "@prisma/client";
 import { prismaClient } from "../src/application/database";
 import bcrypt from "bcrypt";
 
@@ -98,5 +98,35 @@ export class AddressTest{
         }
       }
     })
+  }
+
+  static async create() {
+    const contact = await ContactTest.get();
+    await prismaClient.address.create({
+      data: {
+        contact_id: contact.id,
+        street: "street test",
+        city: "city test",
+        province: "province test",
+        country: "country test",
+        postal_code: "12345"
+      }
+    })
+  }
+
+  static async get(): Promise<Address> {
+    const address = await prismaClient.address.findFirst({
+      where: {
+        contact: {
+          username: "test"
+        }
+      }
+    })
+
+    if(!address) {
+      throw new Error("address is not found")
+    }
+
+    return address;
   }
 }

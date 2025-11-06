@@ -2,6 +2,7 @@ import supertest from "supertest";
 import { AddressTest, ContactTest, UserTest } from "./test-utils";
 import { web } from "../src/application/web";
 import { logger } from "../src/application/logging";
+import { response } from "express";
 
 describe("POST /api/contacts/:contactId/addresses", () => {
   beforeEach(async () => {
@@ -16,7 +17,7 @@ describe("POST /api/contacts/:contactId/addresses", () => {
   });
 
   it("should can create addresses", async () => {
-    const test = await ContactTest.get()
+    const test = await ContactTest.get();
     const response = await supertest(web)
       .post(`/api/contacts/${test.id}/addresses`)
       .set("token", "test")
@@ -38,7 +39,7 @@ describe("POST /api/contacts/:contactId/addresses", () => {
   });
 
   it("should rejected if data is invalid", async () => {
-    const test = await ContactTest.get()
+    const test = await ContactTest.get();
     const response = await supertest(web)
       .post(`/api/contacts/${test.id}/addresses`)
       .set("token", "test")
@@ -55,7 +56,7 @@ describe("POST /api/contacts/:contactId/addresses", () => {
   });
 
   it("should rejected if contact is not found", async () => {
-    const test = await ContactTest.get()
+    const test = await ContactTest.get();
     const response = await supertest(web)
       .post(`/api/contacts/${test.id + 1}/addresses`)
       .set("token", "test")
@@ -72,7 +73,7 @@ describe("POST /api/contacts/:contactId/addresses", () => {
   });
 
   it("should rejected if token is not match", async () => {
-    const test = await ContactTest.get()
+    const test = await ContactTest.get();
     const response = await supertest(web)
       .post(`/api/contacts/${test.id}/addresses`)
       .set("token", "salah")
@@ -83,6 +84,69 @@ describe("POST /api/contacts/:contactId/addresses", () => {
         country: "Country Test",
         postal_code: "12345",
       });
+    logger.debug(response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
+});
+
+describe("POST /api/contacts/:contactId/addresses/:addressId", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+    await AddressTest.create();
+  });
+
+  afterEach(async () => {
+    await AddressTest.deleteAll();
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should can get address", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "test");
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBeDefined();
+    expect(response.body.data.street).toBe("street test");
+    expect(response.body.data.city).toBe("city test");
+    expect(response.body.data.province).toBe("province test");
+    expect(response.body.data.country).toBe("country test");
+    expect(response.body.data.postal_code).toBe("12345");
+  });
+
+  it("should can rejected if contact is not found!", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id + 1}/addresses/${address.id}`)
+      .set("token", "test");
+    logger.debug(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should can rejected if address is not found!", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id}/addresses/${address.id + 1}`)
+      .set("token", "test");
+    logger.debug(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should can rejected if token is not match", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "salah");
     logger.debug(response.body);
     expect(response.status).toBe(401);
     expect(response.body.errors).toBeDefined();
