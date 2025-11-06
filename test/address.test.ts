@@ -152,3 +152,131 @@ describe("POST /api/contacts/:contactId/addresses/:addressId", () => {
     expect(response.body.errors).toBeDefined();
   });
 });
+
+describe("PUT /api/contacts/:contactId/addresses/:addressId", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+    await AddressTest.create();
+  });
+
+  afterEach(async () => {
+    await AddressTest.deleteAll();
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should be able to update address", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "test")
+      .send({
+        street: "new street",
+        city: "new city",
+        province: "new province",
+        country: "new country",
+        postal_code: "54321",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBeDefined();
+    expect(response.body.data.street).toBe("new street");
+    expect(response.body.data.city).toBe("new city");
+    expect(response.body.data.province).toBe("new province");
+    expect(response.body.data.country).toBe("new country");
+    expect(response.body.data.postal_code).toBe("54321");
+  });
+
+  it("should rejected if data is invalid", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "test")
+      .send({
+        street: "",
+        city: "",
+        province: "",
+        country: "",
+        postal_code: "",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should rejected if contact is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id + 1}/addresses/${address.id}`)
+      .set("token", "test")
+      .send({
+        street: "new",
+        city: "new",
+        province: "new",
+        country: "new",
+        postal_code: "new",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should rejected if address is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id}/addresses/${address.id + 1}`)
+      .set("token", "test")
+      .send({
+        street: "new",
+        city: "new",
+        province: "new",
+        country: "new",
+        postal_code: "new",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should rejected if token is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id}/addresses/${address.id + 1}`)
+      .set("token", "")
+      .send({
+        street: "new",
+        city: "new",
+        province: "new",
+        country: "new",
+        postal_code: "new",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+  });
+
+  it("should rejected if data country and postal_code not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .put(`/api/contacts/${contact.id}/addresses/${address.id + 1}`)
+      .set("token", "test")
+      .send({
+        street: "new",
+        city: "new",
+        province: "new",
+        country: "",
+        postal_code: "",
+      });
+    logger.debug(response.body);
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toBeDefined();
+  });
+
+});

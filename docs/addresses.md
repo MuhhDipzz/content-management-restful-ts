@@ -48,7 +48,7 @@ Response Body Error :
 ## Update address API
 
 ```http
-End Point : PUT /api/contacts/:contactId/addresses/:contactId
+End Point : PUT /api/contacts/:contactId/addresses/:addressId
 ```
 
 Header :
