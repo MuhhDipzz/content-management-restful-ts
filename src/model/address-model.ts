@@ -25,7 +25,7 @@ export type GetAddressRequest = {
     id: number
 }
 
-export type updateAddressRequest = {
+export type UpdateAddressRequest = {
     id: number,
     contact_id: number,
     street? : string,

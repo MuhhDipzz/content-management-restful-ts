@@ -4,7 +4,7 @@ import {
   CreateAddressRequest,
   GetAddressRequest,
   toAddressResponse,
-  updateAddressRequest,
+  UpdateAddressRequest,
 } from "../model/address-model";
 import { Validation } from "../validation/validation";
 import { AddressValidation } from "../validation/address-validation";
@@ -56,7 +56,7 @@ export class AddressService {
     return toAddressResponse(address);
   }
 
-  static async update(user: User, request: updateAddressRequest): Promise<AddressResponse> {
+  static async update(user: User, request: UpdateAddressRequest): Promise<AddressResponse> {
     const updateRequest = await Validation.validate(AddressValidation.UPDATE, request);
     await ContactService.checkContactMustExist(user.username, request.contact_id);
     await this.checkAddressMustExist(updateRequest.contact_id, updateRequest.id);
