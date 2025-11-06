@@ -14,4 +14,9 @@ export class AddressValidation {
     contact_id: z.number().positive(),
     id: z.number().positive()
   })
+
+  static readonly UPDATE: ZodType = z.object({
+    contact_id: z.number().positive(),
+    id: z.number().positive()
+  })
 }
