@@ -4,6 +4,7 @@ import {
   CreateAddressRequest,
   GetAddressRequest,
   toAddressResponse,
+  updateAddressRequest,
 } from "../model/address-model";
 import { Validation } from "../validation/validation";
 import { AddressValidation } from "../validation/address-validation";
@@ -53,5 +54,22 @@ export class AddressService {
     const address = await this.checkAddressMustExist(getRequest.contact_id, getRequest.id)
 
     return toAddressResponse(address);
+  }
+
+  static async update(user: User, request: updateAddressRequest): Promise<AddressResponse> {
+    const updateRequest = await Validation.validate(AddressValidation.UPDATE, request);
+    await ContactService.checkContactMustExist(user.username, request.contact_id);
+    await this.checkAddressMustExist(updateRequest.contact_id, updateRequest.id);
+
+    const address = await prismaClient.address.update({
+      where: {
+        id: updateRequest.id,
+        contact_id: updateRequest.contact_id
+      },
+      data: updateRequest
+    })
+
+    return toAddressResponse(address);
+
   }
 }
