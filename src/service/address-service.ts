@@ -75,7 +75,7 @@ export class AddressService {
   }
 
   static async remove(user: User, request: RemoveAddressRequest): Promise<AddressResponse> {
-    const removeRequest = await Validation.validate(AddressValidation.GET, request);
+    const removeRequest = await Validation.validate(AddressValidation.REMOVE, request);
     await ContactService.checkContactMustExist(user.username, request.contact_id);
     await this.checkAddressMustExist(removeRequest.contact_id, removeRequest.id);
 
