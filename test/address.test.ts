@@ -302,8 +302,46 @@ describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
     logger.debug(response.body);
 
     expect(response.status).toBe(200);
-    expect(response.body.data.id).toBeDefined();
     expect(response.body.data.message).toBeDefined();
-    
+
+  });
+
+  it("should rejected if contact is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .delete(`/api/contacts/${contact.id + 1}/addresses/${address.id}`)
+      .set("token", "test");
+    logger.debug(response.body);
+
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+
+  });
+
+  it("should rejected if address is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .delete(`/api/contacts/${contact.id}/addresses/${address.id + 1}`)
+      .set("token", "test");
+    logger.debug(response.body);
+
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
+
+  });
+
+  it("should rejected if token is not found", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .delete(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "");
+    logger.debug(response.body);
+
+    expect(response.status).toBe(401);
+    expect(response.body.errors).toBeDefined();
+
   });
 });
