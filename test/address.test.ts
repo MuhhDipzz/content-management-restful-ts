@@ -303,7 +303,6 @@ describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.message).toBeDefined();
-
   });
 
   it("should rejected if contact is not found", async () => {
@@ -316,7 +315,6 @@ describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.errors).toBeDefined();
-
   });
 
   it("should rejected if address is not found", async () => {
@@ -329,7 +327,6 @@ describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.errors).toBeDefined();
-
   });
 
   it("should rejected if token is not found", async () => {
@@ -342,6 +339,42 @@ describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
 
     expect(response.status).toBe(401);
     expect(response.body.errors).toBeDefined();
+  });
+});
 
+describe("GET /api/contacts/:contactId/addresses", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+    await AddressTest.create();
+  });
+  afterEach(async () => {
+    await AddressTest.deleteAll();
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should be able to list addresses", async () => {
+    const contact = await ContactTest.get();
+
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id}/addresses`)
+      .set("token", "test");
+
+    logger.debug(response.body);
+    expect(response.status).toBe(200);
+    expect(response.body.data.length).toBe(1);
+  });
+
+  it("should reject list address if contact is not found", async () => {
+    const contact = await ContactTest.get();
+
+    const response = await supertest(web)
+      .get(`/api/contacts/${contact.id + 1}/addresses`)
+      .set("token", "test");
+
+    logger.debug(response.body);
+    expect(response.status).toBe(404);
+    expect(response.body.errors).toBeDefined();
   });
 });

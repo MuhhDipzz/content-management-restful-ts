@@ -34,70 +34,110 @@ export class AddressService {
     return toAddressResponse(address);
   }
 
-  static async checkAddressMustExist(contactId: number, addressId: number): Promise<Address> {
+  static async checkAddressMustExist(
+    contactId: number,
+    addressId: number
+  ): Promise<Address> {
     const address = await prismaClient.address.findFirst({
       where: {
         id: addressId,
-        contact_id: contactId
-      }
+        contact_id: contactId,
+      },
     });
 
-    if(!address) {
-      throw new ResponseError(404, "Address is not found!")
+    if (!address) {
+      throw new ResponseError(404, "Address is not found!");
     }
 
     return address;
   }
 
-  static async get(user: User, request: GetAddressRequest ): Promise<AddressResponse> {
-    const getRequest = await Validation.validate(AddressValidation.GET, request)
-    await ContactService.checkContactMustExist(user.username, request.contact_id)
-    const address = await this.checkAddressMustExist(getRequest.contact_id, getRequest.id)
+  static async get(
+    user: User,
+    request: GetAddressRequest
+  ): Promise<AddressResponse> {
+    const getRequest = await Validation.validate(
+      AddressValidation.GET,
+      request
+    );
+    await ContactService.checkContactMustExist(
+      user.username,
+      request.contact_id
+    );
+    const address = await this.checkAddressMustExist(
+      getRequest.contact_id,
+      getRequest.id
+    );
 
     return toAddressResponse(address);
   }
 
-  static async update(user: User, request: UpdateAddressRequest): Promise<AddressResponse> {
-    const updateRequest = await Validation.validate(AddressValidation.UPDATE, request);
-    await ContactService.checkContactMustExist(user.username, request.contact_id);
-    await this.checkAddressMustExist(updateRequest.contact_id, updateRequest.id);
+  static async update(
+    user: User,
+    request: UpdateAddressRequest
+  ): Promise<AddressResponse> {
+    const updateRequest = await Validation.validate(
+      AddressValidation.UPDATE,
+      request
+    );
+    await ContactService.checkContactMustExist(
+      user.username,
+      request.contact_id
+    );
+    await this.checkAddressMustExist(
+      updateRequest.contact_id,
+      updateRequest.id
+    );
 
     const address = await prismaClient.address.update({
       where: {
         id: updateRequest.id,
-        contact_id: updateRequest.contact_id
+        contact_id: updateRequest.contact_id,
       },
-      data: updateRequest
-    })
+      data: updateRequest,
+    });
 
     return toAddressResponse(address);
-
   }
 
-  static async remove(user: User, request: RemoveAddressRequest): Promise<AddressResponse> {
-    const removeRequest = await Validation.validate(AddressValidation.REMOVE, request);
-    await ContactService.checkContactMustExist(user.username, request.contact_id);
-    await this.checkAddressMustExist(removeRequest.contact_id, removeRequest.id);
+  static async remove(
+    user: User,
+    request: RemoveAddressRequest
+  ): Promise<AddressResponse> {
+    const removeRequest = await Validation.validate(
+      AddressValidation.REMOVE,
+      request
+    );
+    await ContactService.checkContactMustExist(
+      user.username,
+      request.contact_id
+    );
+    await this.checkAddressMustExist(
+      removeRequest.contact_id,
+      removeRequest.id
+    );
 
     const address = await prismaClient.address.delete({
       where: {
-        id: removeRequest.id
-      }
-    })
+        id: removeRequest.id,
+      },
+    });
 
     return toAddressResponse(address);
   }
 
-  static async list(user: User, contactId: number): Promise<Array<AddressResponse>> {
+  static async list(
+    user: User,
+    contactId: number
+  ): Promise<Array<AddressResponse>> {
     await ContactService.checkContactMustExist(user.username, contactId);
 
     const addresses = await prismaClient.address.findMany({
       where: {
-        contact_id: contactId
-      }
-    })
-    
+        contact_id: contactId,
+      },
+    });
 
-    return addresses.map((address) => toAddressResponse(address))
+    return addresses.map((address) => toAddressResponse(address));
   }
 }
