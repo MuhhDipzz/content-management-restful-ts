@@ -64,8 +64,20 @@ export class AddressController {
       await AddressService.remove(req.user!, request);
       res.status(200).json({
         data: {
-          message: "Successfully delete address!"
-        }
+          message: "Successfully delete address!",
+        },
+      });
+    } catch (e) {
+      next(e);
+    }
+  }
+
+  static async list(req: UserRequest, res: Response, next: NextFunction) {
+    try {
+      const contactId = Number(req.params.contactId);
+      const response = await AddressService.list(req.user!, contactId);
+      res.status(200).json({
+        data: response,
       });
     } catch (e) {
       next(e);
