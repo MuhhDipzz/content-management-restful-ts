@@ -56,13 +56,16 @@ export class AddressController {
 
   static async remove(req: UserRequest, res: Response, next: NextFunction) {
     try {
-      const request: RemoveAddressRequest = req.body as RemoveAddressRequest;
-      request.id = Number(req.params.addressId);
-      request.contact_id = Number(req.params.contactId);
+      const request: RemoveAddressRequest = {
+        id: Number(req.params.addressId),
+        contact_id: Number(req.params.contactId),
+      };
 
-      const response = await AddressService.remove(req.user!, request);
+      await AddressService.remove(req.user!, request);
       res.status(200).json({
-        data: response,
+        data: {
+          message: "Successfully delete address!"
+        }
       });
     } catch (e) {
       next(e);

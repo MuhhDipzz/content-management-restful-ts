@@ -278,5 +278,32 @@ describe("PUT /api/contacts/:contactId/addresses/:addressId", () => {
     expect(response.status).toBe(400);
     expect(response.body.errors).toBeDefined();
   });
+});
 
+describe("DELETE /api/contacts/:contactId/addresses/:addressId", () => {
+  beforeEach(async () => {
+    await UserTest.create();
+    await ContactTest.create();
+    await AddressTest.create();
+  });
+
+  afterEach(async () => {
+    await AddressTest.deleteAll();
+    await ContactTest.deleteAll();
+    await UserTest.delete();
+  });
+
+  it("should can delete address", async () => {
+    const contact = await ContactTest.get();
+    const address = await AddressTest.get();
+    const response = await supertest(web)
+      .delete(`/api/contacts/${contact.id}/addresses/${address.id}`)
+      .set("token", "test");
+    logger.debug(response.body);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.id).toBeDefined();
+    expect(response.body.data.message).toBeDefined();
+    
+  });
 });
