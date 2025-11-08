@@ -90,7 +90,7 @@ describe("POST /api/contacts/:contactId/addresses", () => {
   });
 });
 
-describe("POST /api/contacts/:contactId/addresses/:addressId", () => {
+describe("GET /api/contacts/:contactId/addresses/:addressId", () => {
   beforeEach(async () => {
     await UserTest.create();
     await ContactTest.create();

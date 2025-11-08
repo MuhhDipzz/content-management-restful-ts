@@ -1,5 +1,4 @@
 import { Address } from "@prisma/client"
-import { number } from "zod"
 
 
 export type AddressResponse = {
@@ -24,6 +23,8 @@ export type GetAddressRequest = {
     contact_id : number,
     id: number
 }
+
+export type RemoveAddressRequest = GetAddressRequest;
 
 export type UpdateAddressRequest = {
     id: number,
