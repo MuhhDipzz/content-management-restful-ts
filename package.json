@@ -6,7 +6,7 @@
   "scripts": {
     "test": "jest --runInBand",
     "build": "tsc",
-    "start": "node dist/main.js"
+    "start": "node dist/server.js"
   },
   "jest": {
     "transform": {
